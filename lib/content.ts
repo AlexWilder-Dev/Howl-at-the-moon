@@ -75,4 +75,6 @@ export const CONTENT = {
   footer: '© HOWL AT THE MOON',
   runEnds: 'the print run ends here — see you at the bar.',
   galleryLead: 'from the camera roll —',
+
+  credit: { name: 'Alex Wilder', url: 'https://alexwilder.vercel.app/' },
 } as const;

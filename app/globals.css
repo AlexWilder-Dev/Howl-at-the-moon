@@ -955,9 +955,13 @@ body.stage-on .scene {
   display: none;
 }
 
+/* Sized to its type, not to the viewport. At a locked 100svh the wordmark left
+   half a phone screen of dead field between the scroll cue and the address —
+   letting it close up puts the map's top edge on the first screen instead,
+   which is what the cue is pointing at. .scene still guarantees 100svh. */
 .fu-head {
   position: relative;
-  height: 100svh;
+  padding-bottom: 12svh;
 }
 
 .w-fu {
@@ -992,7 +996,7 @@ body.stage-on .scene {
   gap: 7vh;
   width: min(760px, 86vw);
   margin: 0 auto 0 8vw;
-  padding: 12vh 0 0;
+  padding: 4vh 0 0;
 }
 
 .fu-big {
@@ -1000,6 +1004,126 @@ body.stage-on .scene {
   font-size: clamp(1.4rem, 3.2vw, 2.5rem);
   font-weight: 700;
   letter-spacing: 0.08em;
+}
+
+/* ── The plate: neighbourhood printed from real OSM geometry ─────────────── */
+
+.fu-map {
+  margin: 0;
+  width: 100%;
+}
+
+.fu-map > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--fg);
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+}
+
+.map-reg line {
+  stroke: var(--fg);
+  stroke-width: 1.6;
+  opacity: 0.45;
+}
+
+/* Weight and opacity carry the hierarchy — there is no second hue to spend. */
+.r-path path {
+  stroke: var(--fg);
+  stroke-width: 1.4;
+  opacity: 0.18;
+  stroke-dasharray: 5 6;
+}
+.r-minor path {
+  stroke: var(--fg);
+  stroke-width: 2.4;
+  opacity: 0.3;
+}
+.r-mid path {
+  stroke: var(--fg);
+  stroke-width: 4.5;
+  opacity: 0.44;
+}
+.r-major path {
+  stroke: var(--fg);
+  stroke-width: 8;
+  opacity: 0.5;
+}
+.r-hox-kiss path {
+  stroke: var(--fg);
+  stroke-width: 6;
+  opacity: 0.26;
+}
+.r-hox path {
+  stroke: var(--fg);
+  stroke-width: 6;
+  opacity: 0.95;
+}
+
+.pub-plot {
+  fill: var(--fg);
+  stroke: var(--fg);
+  stroke-width: 2.5;
+}
+.pub-ring {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+.pub-dot {
+  fill: var(--fg);
+}
+.pub-num {
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 800;
+  font-size: 30px;
+  fill: var(--fg);
+}
+
+.map-label text {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  fill: var(--fg);
+  opacity: 0.6;
+}
+
+.map-rose line,
+.map-scale line {
+  stroke: var(--fg);
+  stroke-width: 2.4;
+  opacity: 0.8;
+}
+.map-rose path {
+  fill: var(--fg);
+  opacity: 0.8;
+}
+.map-rose text,
+.map-scale text {
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+  fill: var(--fg);
+  text-anchor: middle;
+  opacity: 0.8;
+}
+
+.fu-map figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+  justify-content: space-between;
+  margin-top: 1.1rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  opacity: 0.85;
+}
+
+.fu-map figcaption small {
+  flex-basis: 100%;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  opacity: 0.6;
 }
 
 .fu-links {
@@ -1119,6 +1243,14 @@ body:not(.stage-on) .fu-static-moon {
   font-weight: 800;
   font-size: clamp(1.4rem, 3vw, 2.3rem);
   letter-spacing: 0.02em;
+}
+
+.fu-credit {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  opacity: 0.7;
 }
 
 /* ── Mobile: the small show — fewer layers, type still fills the width ──── */

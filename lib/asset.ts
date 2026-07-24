@@ -11,3 +11,15 @@ export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
  * `_next/*` URLs, but hand-written `/img/...` strings are ours to fix.
  */
 export const asset = (path: string) => `${BASE_PATH}${path}`;
+
+/** Origin the site is published under. */
+export const SITE_ORIGIN =
+  process.env.NEXT_PUBLIC_SITE_ORIGIN ?? 'https://alexwilder-dev.github.io';
+
+/**
+ * Fully-qualified URL for a `public/` asset. Link-preview scrapers (iMessage,
+ * WhatsApp, Slack) do not resolve relative og:image paths, so the card has to
+ * carry absolute ones — and they must include the base path, which a bare
+ * `new URL('/og.jpg', base)` would drop.
+ */
+export const absolute = (path: string) => `${SITE_ORIGIN}${asset(path)}`;

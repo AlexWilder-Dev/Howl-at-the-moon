@@ -56,6 +56,11 @@ var and the paths collapse back to `/`.
 - `lib/content.ts` — every printed fact, single source of truth.
 - `lib/mark.json` — their wordmark traced to SVG paths (H · shamrock · W · L
   as independent glyphs).
+- `lib/map.json` + `components/scenes/StreetMap.tsx` — the neighbourhood plate.
+  Geometry is real OpenStreetMap data (© OSM contributors, ODbL) flattened to
+  SVG paths once, offline: no tiles, no key, no runtime request. Coordinates
+  are metres from the pub's own OSM building centroid, so 1 unit = 1 metre and
+  the marker lands on the door rather than near it.
 
 ## Accessibility & fallbacks
 

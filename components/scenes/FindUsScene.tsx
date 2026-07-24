@@ -7,6 +7,7 @@ import Lenis from 'lenis';
 import { useStageScene, SceneShell } from '../stage/useScene';
 import { useStage } from '../stage/StageContext';
 import { DisplayWord } from '../print/DisplayWord';
+import { StreetMap } from './StreetMap';
 import { CONTENT } from '@/lib/content';
 import { asset } from '@/lib/asset';
 import { SCENES } from '@/lib/scenes';
@@ -180,6 +181,7 @@ export function FindUsScene() {
             </p>
           </header>
           <div className="fu-body">
+            <StreetMap />
             <p className="fu-item fu-big">LONDON {CONTENT.address.postcode}</p>
             <ul className="fu-item fu-links">
               <li>
@@ -238,6 +240,12 @@ export function FindUsScene() {
               </div>
               <p className="fu-runend">{CONTENT.runEnds}</p>
               <p className="fu-footer">{CONTENT.footer}</p>
+              <p className="fu-credit">
+                Designed by{' '}
+                <a href={CONTENT.credit.url} target="_blank" rel="noopener noreferrer">
+                  {CONTENT.credit.name} ↗
+                </a>
+              </p>
             </div>
           </div>
         </div>
