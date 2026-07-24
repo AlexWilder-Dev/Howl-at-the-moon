@@ -1,0 +1,1324 @@
+@import "tailwindcss";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   THE PRINT RUN — Howl at the Moon, Hoxton
+   Six palette pairs, two faces (Bricolage Grotesque 800 display / Space Mono),
+   one grain tile. Final visual states live in CSS; GSAP animates deltas to 0.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --paper: #f2ead9;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: #191a2e;
+  font-family: var(--font-mono), 'Courier New', monospace;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+::selection {
+  background: var(--fg, #e9b658);
+  color: var(--bg, #191a2e);
+}
+
+:focus-visible {
+  outline: 3px solid var(--fg, #e9b658);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.menu :focus-visible,
+.bc :focus-visible,
+.stub :focus-visible {
+  outline-color: var(--bg);
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+.link-strong {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* ── Stage & scenes ──────────────────────────────────────────────────────── */
+
+.stage-root {
+  min-height: 100svh;
+  color: var(--fg);
+}
+
+.scene {
+  position: relative;
+  min-height: 100svh;
+  /* clip, not hidden: a hidden box is still a programmatic scroll container,
+     and focusing controls inside a poster must never shove the print around */
+  overflow: hidden;
+  overflow: clip;
+  color: var(--fg);
+  background: transparent;
+}
+
+body.stage-on {
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+body.stage-on .scene {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+}
+
+.field {
+  position: absolute;
+  inset: -2px;
+  background: var(--bg);
+  z-index: 0;
+}
+
+.scene-inner {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.squeegee {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: -8vh;
+  height: 7vh;
+  background: var(--fg);
+  rotate: -1.6deg;
+  opacity: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* ── Display type: the stamped word with its misregistration kiss ───────── */
+
+.dw {
+  position: absolute;
+  margin: 0;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.78;
+  letter-spacing: -0.015em;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.dw-main {
+  position: relative;
+  display: block;
+}
+
+.dw-ch {
+  display: inline-block;
+}
+
+/* ── Self-typing mono ────────────────────────────────────────────────────── */
+
+.typed {
+  margin: 0;
+}
+
+.typed-vis {
+  display: block;
+}
+
+.typed-caret {
+  display: none;
+}
+
+.typed.typing .typed-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: caret-blink 0.7s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+/* ── Wheatpaste photos ───────────────────────────────────────────────────── */
+
+.wheatpaste {
+  position: absolute;
+  margin: 0;
+  rotate: var(--rot, 0deg);
+  filter: drop-shadow(0 16px 26px rgb(0 0 0 / 0.3));
+}
+
+.wp-paper {
+  display: block;
+  background: var(--paper);
+  padding: clamp(6px, 0.9vw, 12px);
+}
+
+.wheatpaste img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── Ephemera: stubs, chips, annotations ─────────────────────────────────── */
+
+.stub {
+  position: absolute;
+  background: var(--fg);
+  color: var(--bg);
+  rotate: var(--rot, 0deg);
+  padding: 16px 22px 14px 34px;
+  mask-image: radial-gradient(circle 6px at 11px 50%, transparent 5.5px, #000 6px);
+  mask-size: 100% 20px;
+  mask-repeat: repeat-y;
+}
+
+.stub-big {
+  display: block;
+  font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.stub-small {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  opacity: 0.8;
+}
+
+.chip {
+  position: absolute;
+  border: 3px solid currentColor;
+  border-radius: 8px;
+  padding: 0.55em 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  font-size: clamp(0.68rem, 0.95vw, 0.85rem);
+  rotate: var(--rot, 0deg);
+  white-space: nowrap;
+}
+
+.anno {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ── Nav ─────────────────────────────────────────────────────────────────── */
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px clamp(16px, 3vw, 36px);
+  color: var(--fg);
+  pointer-events: none;
+}
+
+.nav > * {
+  pointer-events: auto;
+}
+
+.nav-mark {
+  position: relative;
+}
+
+.nav-home {
+  display: block;
+  color: inherit;
+  /* ≥24px tap target without moving the mark */
+  padding: 10px 8px;
+  margin: -10px -8px;
+}
+
+.nav-mark-svg {
+  display: block;
+  height: clamp(20px, 2.3vw, 26px);
+  width: auto;
+}
+
+.nav-sham-hit {
+  position: absolute;
+  left: 21%;
+  top: -18%;
+  width: 27%;
+  height: 136%;
+  border-radius: 8px;
+}
+
+.burger {
+  width: 46px;
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.burger-bar {
+  display: block;
+  width: 27px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: translate 0.28s cubic-bezier(0.6, 0, 0.2, 1.4), rotate 0.28s cubic-bezier(0.6, 0, 0.2, 1.4);
+}
+
+.burger.is-open .burger-bar:nth-child(2) {
+  rotate: 45deg;
+  translate: 0 5.5px;
+}
+
+.burger.is-open .burger-bar:nth-child(3) {
+  rotate: -45deg;
+  translate: 0 -5.5px;
+}
+
+/* ── Menu overlay: the inverted print ────────────────────────────────────── */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--fg);
+  color: var(--bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14vh clamp(24px, 8vw, 110px) 10vh;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.menu.open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4vh;
+}
+
+.menu-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(2.1rem, 7vh, 4.4rem);
+  line-height: 1;
+  text-decoration: none;
+  transition: translate 0.22s ease;
+}
+
+.menu-item:hover {
+  translate: 10px 0;
+}
+
+.menu-item[aria-current] .menu-word {
+  text-decoration: underline;
+  text-decoration-thickness: 5px;
+  text-underline-offset: 8px;
+}
+
+.menu-idx {
+  font-family: var(--font-mono), monospace;
+  font-weight: 400;
+  font-size: 0.32em;
+  letter-spacing: 0.12em;
+  opacity: 0.65;
+}
+
+.menu-foot {
+  position: absolute;
+  left: clamp(24px, 8vw, 110px);
+  bottom: 4.5vh;
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+}
+
+/* ── Loader: the press warms up ──────────────────────────────────────────── */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--bg);
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  transform-origin: 30% 100%;
+}
+
+.loader-mark {
+  width: min(46vw, 250px);
+  height: auto;
+}
+
+.loader-bar {
+  width: min(46vw, 250px);
+  height: 6px;
+  border: 1.5px solid var(--fg);
+  border-radius: 3px;
+  padding: 1px;
+}
+
+.loader-bar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--fg);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.loader-line {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: lowercase;
+}
+
+/* ── Moon & grain ────────────────────────────────────────────────────────── */
+
+.moon {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  pointer-events: none;
+  width: 160px;
+  height: 160px;
+}
+
+.moon-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.moon-inner > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.awoos {
+  position: absolute;
+  left: 50%;
+  top: 0;
+}
+
+.awoo {
+  position: absolute;
+  white-space: nowrap;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  font-size: clamp(0.8rem, 1.6vw, 1.1rem);
+  color: var(--fg);
+}
+
+.grain {
+  position: fixed;
+  inset: -18px;
+  z-index: 80;
+  pointer-events: none;
+  /* background-image is set by components/Grain.tsx — see the note there. */
+  background-repeat: repeat;
+  background-size: 320px 320px;
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+}
+
+.duo-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ── 01 · HOWL ───────────────────────────────────────────────────────────── */
+
+.hero-mark {
+  position: absolute;
+  left: 7vw;
+  top: 24vh;
+  width: 76vw;
+  rotate: -1.5deg;
+}
+
+.hero-mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-sham-hit {
+  position: absolute;
+  left: 22.5%;
+  top: -6%;
+  width: 24.5%;
+  height: 112%;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.hero-copy {
+  position: absolute;
+  left: 8vw;
+  bottom: 17vh;
+  width: min(38ch, 78vw);
+}
+
+.hero-voice {
+  font-size: clamp(13px, 1.05vw, 16px);
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  font-weight: 700;
+}
+
+.hero-underline {
+  position: relative;
+  display: block;
+  width: 12ch;
+  height: 16px;
+  margin-top: 10px;
+}
+
+.hero-hours {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4.5vh;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(9.5px, 0.8vw, 12.5px);
+  letter-spacing: 0.32em;
+  font-weight: 700;
+}
+
+/* ── 02 · TACOS ──────────────────────────────────────────────────────────── */
+
+.w-tacos {
+  font-size: 26vw;
+  left: 2vw;
+  bottom: 1vh;
+  rotate: -2deg;
+  z-index: 1;
+}
+
+.tacos-photo {
+  right: 7vw;
+  top: 12vh;
+  width: min(30vw, 400px);
+  z-index: 2;
+}
+
+.tacos-copy {
+  position: absolute;
+  left: 8vw;
+  top: 17vh;
+  width: min(36ch, 42vw);
+  z-index: 2;
+}
+
+.tacos-resident {
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.tacos-quote {
+  margin-top: 1.1em;
+  font-style: italic;
+  font-size: clamp(12.5px, 0.95vw, 14.5px);
+  line-height: 1.65;
+  opacity: 0.9;
+}
+
+.tacos-chip {
+  right: calc(7vw + min(30vw, 400px) - 4em);
+  top: 11vh;
+  z-index: 3;
+}
+
+.tacos-menu {
+  position: absolute;
+  left: 8vw;
+  top: 40vh;
+  margin: 0;
+  width: min(36ch, 42vw);
+  font-size: clamp(13.5px, 1.05vw, 16px);
+  font-weight: 700;
+  z-index: 2;
+}
+
+.tacos-arrow {
+  left: calc(8vw + 3ch);
+  top: 31.5vh;
+  width: 70px;
+  rotate: 55deg;
+  z-index: 2;
+}
+
+/* ── 03 · TRAD SESSIONS (seisiún) ────────────────────────────────────────── */
+
+.sesh-title {
+  position: absolute;
+  left: 2vw;
+  top: 6vh;
+  z-index: 1;
+}
+
+.w-trad,
+.w-sessions {
+  position: relative;
+  font-size: 12.5vw;
+  rotate: -1.2deg;
+}
+
+.w-sessions {
+  margin-left: 4vw;
+}
+
+.sesh-sub {
+  margin: 1.2vh 0 0 4.5vw;
+  font-size: clamp(13px, 1.1vw, 17px);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+}
+
+.sesh-stubs .stub-sat {
+  left: 4vw;
+  top: 46vh;
+  z-index: 2;
+}
+
+.sesh-stubs .stub-sun {
+  left: 20vw;
+  top: 55vh;
+  z-index: 3;
+}
+
+.sesh-photo {
+  right: 6vw;
+  bottom: 8vh;
+  width: min(28vw, 390px);
+  z-index: 2;
+}
+
+.sesh-copy {
+  position: absolute;
+  left: 8vw;
+  bottom: 5vh;
+  width: min(52ch, 46vw);
+  z-index: 2;
+}
+
+.sesh-intro {
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.sesh-body {
+  margin: 0.9em 0 0;
+  font-size: clamp(12.5px, 0.98vw, 15px);
+  line-height: 1.65;
+  opacity: 0.92;
+}
+
+.sesh-book {
+  margin: 0.9em 0 0;
+  font-size: clamp(12.5px, 0.98vw, 15px);
+  line-height: 1.65;
+}
+
+.sesh-booklink {
+  font-family: inherit;
+}
+
+.sesh-ring {
+  position: relative;
+  display: inline-block;
+}
+
+.sesh-circle {
+  position: absolute;
+  inset: -60% -14%;
+  width: 128%;
+  height: 220%;
+}
+
+/* ── 04 · ALSO TRUE ──────────────────────────────────────────────────────── */
+
+.at-eyebrow {
+  position: absolute;
+  left: 8vw;
+  top: 13vh;
+  font-size: clamp(11px, 0.9vw, 13.5px);
+  letter-spacing: 0.32em;
+  font-weight: 700;
+}
+
+.at-list {
+  position: absolute;
+  left: 8vw;
+  top: 19vh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vh;
+  z-index: 1;
+}
+
+.at-row {
+  display: flex;
+  align-items: baseline;
+  gap: 2vw;
+}
+
+.at-word {
+  position: relative;
+  font-size: clamp(3rem, 8vw, 8.6rem);
+}
+
+.at-tail {
+  font-size: clamp(12.5px, 1.05vw, 16px);
+  max-width: 34ch;
+  font-weight: 700;
+}
+
+.at-sport {
+  right: 27vw;
+  top: 13vh;
+  width: min(15vw, 210px);
+  z-index: 0;
+}
+
+.at-dog {
+  right: 4vw;
+  bottom: -6vh;
+  width: min(30vw, 430px);
+  z-index: 2;
+}
+
+/* ── 05 · BOOK ───────────────────────────────────────────────────────────── */
+
+.w-book {
+  font-size: 24vw;
+  left: 2vw;
+  top: 10vh;
+  line-height: 0.75;
+  z-index: 0;
+}
+
+.book-card {
+  position: absolute;
+  right: 6vw;
+  /* pinned below the title (title top + title height + a breath) */
+  top: calc(10vh + 19.5vw);
+  width: min(480px, 90vw);
+  rotate: 1.2deg;
+  z-index: 2;
+  filter: drop-shadow(0 18px 34px rgb(0 0 0 / 0.28));
+}
+
+.book-pint {
+  left: 5vw;
+  bottom: 6vh;
+  width: min(15vw, 200px);
+  z-index: 1;
+}
+
+.bc {
+  background: var(--fg);
+  color: var(--bg);
+  padding: 28px 28px 24px;
+  border-radius: 6px;
+  /* keeps the ticket crisp where it overlaps same-ink display type */
+  border: 2px solid var(--bg);
+}
+
+.bc-head {
+  position: relative;
+  border-bottom: 2px dashed color-mix(in srgb, var(--bg) 40%, transparent);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.bc-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.bc-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  opacity: 0.4;
+}
+
+.bc-dot.on {
+  background: var(--bg);
+  opacity: 1;
+}
+
+.bc-title {
+  margin: 12px 0 0;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.bc-back {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bc-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.bc-grid-guests {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.bc-grid-dates {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.bc-grid-times {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.bc-chip {
+  border: 2px solid var(--bg);
+  border-radius: 4px;
+  padding: 13px 4px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-align: center;
+  transition: translate 0.14s ease;
+}
+
+.bc-chip:hover {
+  translate: 0 -2px;
+}
+
+.bc-chip.sel {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.bc-chip-date {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+}
+
+.bc-chip-date small {
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+.bc-note {
+  margin: 14px 0 0;
+  font-size: 0.8rem;
+}
+
+.bc-note a {
+  font-weight: 700;
+}
+
+.bc-ticket {
+  text-align: center;
+}
+
+.bc-ticket-big {
+  margin: 8px 0 0;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.bc-ticket-sub {
+  margin: 8px 0 0;
+  letter-spacing: 0.14em;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.bc-cta {
+  display: inline-block;
+  margin-top: 20px;
+  background: var(--bg);
+  color: var(--fg);
+  padding: 15px 30px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.bc-via {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+
+.bc-again {
+  position: static;
+  display: inline-block;
+  margin-top: 12px;
+}
+
+/* ── 06 · FIND US ────────────────────────────────────────────────────────── */
+
+.fu-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  /* the gallery breaks out of the text column to full width */
+  overflow-x: clip;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.fu-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.fu-head {
+  position: relative;
+  height: 100svh;
+}
+
+.w-fu {
+  position: relative;
+  font-size: 15vw;
+  line-height: 0.82;
+}
+
+.w-fu178 {
+  margin: 14vh 0 0 6vw;
+}
+
+.w-fuhox {
+  margin-left: 2vw;
+}
+
+.w-fust {
+  margin-left: 10vw;
+}
+
+.fu-hint {
+  margin: 4.5vh 0 0 6.5vw;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.fu-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7vh;
+  width: min(760px, 86vw);
+  margin: 0 auto 0 8vw;
+  padding: 12vh 0 0;
+}
+
+.fu-big {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.fu-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em 2.4em;
+  font-size: clamp(1.02rem, 1.55vw, 1.45rem);
+  font-weight: 700;
+}
+
+.fu-links a {
+  text-decoration: underline;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 5px;
+}
+
+.fu-hours {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 0.55em 3em;
+  font-size: clamp(0.98rem, 1.35vw, 1.3rem);
+}
+
+.fu-hours div {
+  display: contents;
+}
+
+.fu-hours dt {
+  opacity: 0.8;
+}
+
+.fu-hours dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.fu-gal-lead {
+  margin: 0 0 -3vh;
+  font-size: clamp(0.85rem, 1.1vw, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.fu-gal-lead a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fu-gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* full-bleed moment: spans the viewport, not the reading column */
+  width: 84vw;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6vh 2.2vw;
+}
+
+.pol {
+  background: var(--paper);
+  padding: clamp(8px, 0.8vw, 14px) clamp(8px, 0.8vw, 14px) clamp(28px, 3vw, 46px);
+  rotate: var(--rot, 0deg);
+  box-shadow: 0 16px 30px rgb(0 0 0 / 0.2);
+}
+
+.pol img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.fu-dock {
+  min-height: 72svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  gap: 3vh;
+  padding-bottom: 9vh;
+  margin-top: 6vh;
+}
+
+.fu-dock-slot {
+  width: clamp(110px, 15vw, 170px);
+  aspect-ratio: 1;
+}
+
+.fu-static-moon {
+  display: none;
+  width: 100%;
+  height: 100%;
+  color: var(--fg);
+}
+
+body:not(.stage-on) .fu-static-moon {
+  display: block;
+}
+
+.fu-runend {
+  margin: 0;
+  font-size: 0.82rem;
+  font-style: italic;
+  opacity: 0.78;
+}
+
+.fu-footer {
+  margin: 0;
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.4rem, 3vw, 2.3rem);
+  letter-spacing: 0.02em;
+}
+
+/* ── Mobile: the small show — fewer layers, type still fills the width ──── */
+
+@media (max-width: 767px) {
+  .nav {
+    padding: 13px 16px;
+  }
+  /* on touch, the hero shamrock is the howl trigger — no overlapping targets */
+  .nav-sham-hit {
+    display: none;
+  }
+
+  /* 01 */
+  .hero-mark {
+    left: 4vw;
+    top: 17vh;
+    width: 92vw;
+  }
+  .hero-copy {
+    left: 6vw;
+    right: 6vw;
+    bottom: 16vh;
+    width: auto;
+  }
+  .hero-hours {
+    bottom: 3.5vh;
+    padding: 0 4vw;
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+  }
+
+  /* 02 */
+  .w-tacos {
+    font-size: 30vw;
+    left: 2vw;
+    bottom: 3vh;
+  }
+  .tacos-photo {
+    right: -5vw;
+    top: 27vh;
+    width: 64vw;
+  }
+  .tacos-copy {
+    left: 6vw;
+    top: 14vh;
+    width: 88vw;
+  }
+  .tacos-quote {
+    width: 46vw;
+  }
+  .tacos-chip {
+    right: auto;
+    left: 6vw;
+    top: 40vh;
+  }
+  .tacos-menu {
+    left: 6vw;
+    top: auto;
+    bottom: 27vh;
+    width: 60vw;
+  }
+  .tacos-arrow {
+    display: none;
+  }
+
+  /* 03 */
+  .sesh-title {
+    top: 7vh;
+  }
+  .w-trad,
+  .w-sessions {
+    font-size: 17vw;
+  }
+  .sesh-sub {
+    margin-left: 5vw;
+    font-size: 11.5px;
+  }
+  .sesh-stubs .stub-sat {
+    left: 5vw;
+    top: 33vh;
+  }
+  .sesh-stubs .stub-sun {
+    left: 24vw;
+    top: 42vh;
+  }
+  .sesh-photo {
+    right: -7vw;
+    bottom: 30vh;
+    width: 52vw;
+  }
+  .sesh-copy {
+    left: 6vw;
+    bottom: 3vh;
+    width: 88vw;
+  }
+  .sesh-body {
+    font-size: 12px;
+  }
+  .sesh-book {
+    font-size: 12px;
+  }
+
+  /* 04 */
+  .at-eyebrow {
+    left: 6vw;
+    top: 11.5vh;
+  }
+  .at-list {
+    left: 6vw;
+    top: 16vh;
+    gap: 1vh;
+  }
+  .at-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .at-word {
+    font-size: clamp(2.5rem, 12.5vw, 4.6rem);
+  }
+  .at-tail {
+    font-size: 12.5px;
+  }
+  .at-sport {
+    display: none;
+  }
+  .at-dog {
+    right: -6vw;
+    bottom: 4vh;
+    width: 62vw;
+  }
+
+  /* 05 */
+  .w-book {
+    font-size: 34vw;
+    left: 2vw;
+    top: 6vh;
+    bottom: auto;
+  }
+  .book-card {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: 10vh;
+    translate: -50% 0;
+    width: min(92vw, 400px);
+    rotate: 0.8deg;
+  }
+  .book-pint {
+    display: none;
+  }
+  .bc {
+    padding: 20px 18px 18px;
+  }
+  .bc-title {
+    font-size: 1.6rem;
+  }
+  .bc-chip {
+    padding: 11px 4px;
+    font-size: 0.95rem;
+  }
+
+  /* 06 */
+  .w-fu {
+    font-size: 24vw;
+  }
+  .w-fu178 {
+    margin-top: 15vh;
+  }
+  .fu-body {
+    margin-left: 6vw;
+    width: 88vw;
+    gap: 5.5vh;
+  }
+  .fu-gallery {
+    width: 88vw;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.5vh 4vw;
+  }
+
+  .menu {
+    padding: 13vh 7vw 9vh;
+  }
+  .menu-item {
+    font-size: clamp(1.85rem, 8.6vw, 3rem);
+  }
+}
+
+/* ── Reduced motion: everything printed in its final state ──────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .squeegee {
+    display: none;
+  }
+  .typed-caret {
+    display: none !important;
+  }
+  .burger-bar,
+  .menu-item,
+  .bc-chip {
+    transition: none;
+  }
+}
